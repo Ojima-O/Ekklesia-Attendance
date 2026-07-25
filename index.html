@@ -7,10 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <script>
-  /* ============ CONFIG ============
-     Paste the PUBLIC deployment URL (Who has access: Anyone) and the
-     ADMIN deployment URL (Who has access: Anyone with a Google account,
-     with ?page=admin appended) here. See Code.gs setup notes. */
   const CONFIG = {
     SCRIPT_URL: "https://script.google.com/macros/s/AKfycbza5vehf6Qk3z6lMWgeAibesnprP3fXG12W2UPBvIo5CT1kyp9pqZSnhTiuyPWQ05Of/exec",
     ADMIN_URL: "https://script.google.com/macros/s/AKfycby9GKpAyaSuySlMThQQghcdk6lkhT57DCiQpclleodkVxFD35XfqP0zjpE_Wut5gjID4w/exec?page=admin"
@@ -20,80 +16,87 @@
 :root{
   --ink:#1F3C88;
   --ink-soft:#3a58a8;
-  --paper:#eef1f7;
+  --ink-deep:#152a63;
+  --paper:#faf5eb;
   --card:#ffffff;
   --gold:#e2a63b;
   --gold-deep:#b8801f;
-  --line:#dde2ee;
+  --line:#ece4d4;
   --danger:#b3453c;
   --ok:#2f6b45;
-  --radius:14px;
+  --radius:18px;
+  --shadow:0 6px 20px rgba(31,60,136,.07);
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:520px;margin:0 auto;padding:0 0 60px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}
+.wrap{max-width:540px;margin:0 auto;padding:0 0 70px}
 
-header{background:var(--ink);color:#f3f1ea;padding:28px 22px 24px;border-radius:0 0 22px 22px;position:relative;overflow:hidden}
-header .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#b9c6e8;margin:0 0 4px}
-header h1{font-family:'Fraunces',serif;font-weight:600;font-size:1.7rem;margin:0 0 18px;cursor:pointer;user-select:none;display:inline-block}
-.nextup{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:14px 16px}
+header{
+  background:linear-gradient(160deg,var(--ink) 0%,var(--ink-deep) 100%);
+  color:#f3f1ea;padding:34px 24px 28px;border-radius:0 0 30px 30px;
+  position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(21,42,99,.18);
+}
+header .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#b9c6e8;margin:0 0 6px}
+header h1{font-family:'Fraunces',serif;font-weight:600;font-size:1.85rem;margin:0 0 6px;cursor:pointer;user-select:none;display:inline-block}
+header .welcome{font-size:.92rem;color:#cbd6f2;margin:0 0 16px}
+.verse{margin:0 0 20px;font-family:'Fraunces',serif;font-style:italic;font-size:.98rem;line-height:1.5;color:#e7ecfb}
+.verse .ref{display:block;margin-top:6px;font-family:'IBM Plex Mono',monospace;font-style:normal;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+
+.nextup{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:16px 18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .nextup .tag{font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:0 0 4px}
-.nextup .title{font-family:'Fraunces',serif;font-size:1.05rem;margin:0 0 2px}
-.nextup .when{font-size:.85rem;color:#d6ddf2;margin:0}
-.nextup .theme{font-size:.82rem;color:#c7d2f0;margin:4px 0 0}
+.nextup .title{font-family:'Fraunces',serif;font-size:1.1rem;margin:0 0 2px}
+.nextup .when{font-size:.86rem;color:#d6ddf2;margin:0}
+.nextup .theme{font-size:.83rem;color:#c7d2f0;margin:5px 0 0}
 
-.verse{margin:14px 0 18px;font-family:'Fraunces',serif;font-style:italic;font-size:.95rem;line-height:1.45;color:#e7ecfb}
-.verse .ref{display:block;margin-top:5px;font-family:'IBM Plex Mono',monospace;font-style:normal;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.streak{display:inline-flex;align-items:center;gap:6px;background:#fdf3e3;border:1px solid #f0d9a8;color:var(--gold-deep);padding:9px 16px;border-radius:999px;font-size:.9rem;font-weight:700;margin:0 0 16px}
 
-.streak{display:inline-flex;align-items:center;gap:6px;background:#fbeee0;border:1px solid #edcd9c;color:#7a4c14;padding:8px 14px;border-radius:999px;font-size:.88rem;font-weight:600;margin:0 0 14px}
-
-.warn{margin:16px 22px 0;background:#fbeee0;border:1px solid #edcd9c;color:#7a4c14;padding:12px 14px;border-radius:10px;font-size:.86rem;display:none}
+.warn{margin:20px 24px 0;background:#fbeee0;border:1px solid #edcd9c;color:#7a4c14;padding:12px 14px;border-radius:12px;font-size:.86rem;display:none}
 .warn.show{display:block}
 .warn code{background:rgba(0,0,0,.06);padding:1px 5px;border-radius:4px}
 
-.card{margin:18px 22px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card{margin:24px 24px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
 .step{display:none}
 .step.active{display:block}
-.step h2{font-family:'Fraunces',serif;font-size:1.15rem;margin:0 0 14px;color:var(--ink)}
+.step h2{font-family:'Fraunces',serif;font-size:1.2rem;margin:0 0 16px;color:var(--ink)}
 
-.field{margin-bottom:14px}
-.field label{display:block;font-size:.8rem;color:var(--ink-soft);margin-bottom:6px;font-weight:600}
-.field .hint{font-weight:400;color:#8a94ad;font-size:.75rem}
-.field input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-family:'Inter',sans-serif;font-size:1rem;background:#fbfbfd;color:var(--ink)}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:.82rem;color:var(--ink-soft);margin-bottom:7px;font-weight:600}
+.field .hint{font-weight:400;color:#9a8f76;font-size:.75rem}
+.field input{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;font-family:'Inter',sans-serif;font-size:1rem;background:#fffdf9;color:var(--ink)}
 .field input:focus{outline:2px solid var(--gold);outline-offset:1px}
 
-.suggestions{border:1px solid var(--line);border-radius:9px;margin-top:6px;max-height:200px;overflow-y:auto;background:#fff}
-.suggestion{padding:10px 12px;cursor:pointer;font-size:.95rem;border-bottom:1px solid var(--line)}
+.suggestions{border:1px solid var(--line);border-radius:10px;margin-top:8px;max-height:210px;overflow-y:auto;background:#fff;box-shadow:var(--shadow)}
+.suggestion{padding:11px 13px;cursor:pointer;font-size:.96rem;border-bottom:1px solid var(--line)}
 .suggestion:last-child{border-bottom:none}
-.suggestion:hover{background:#f2f4fb}
+.suggestion:hover{background:#f7f2e8}
 
-.selected-name{background:#f2f4fb;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.selected-name b{font-family:'Fraunces',serif;font-size:1.05rem}
+.selected-name{background:#f7f2e8;border:1px solid var(--line);border-radius:12px;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.selected-name b{font-family:'Fraunces',serif;font-size:1.08rem}
 .selected-name button{background:none;border:none;color:var(--ink-soft);font-size:.85rem;cursor:pointer;text-decoration:underline}
 
-button.primary{width:100%;border:0;background:var(--gold);color:#3a2707;font-weight:700;padding:13px 20px;border-radius:10px;cursor:pointer;font-size:1rem}
+button.primary{width:100%;border:0;background:var(--gold);color:#3a2707;font-weight:700;padding:14px 20px;border-radius:12px;cursor:pointer;font-size:1.02rem;box-shadow:0 4px 14px rgba(184,128,31,.28)}
 button.primary:hover{background:#d69931}
-button.primary:disabled{background:#e6dcc7;color:#a89a76;cursor:default}
+button.primary:disabled{background:#e6dcc7;color:#a89a76;box-shadow:none;cursor:default}
 
-.result{margin:18px 22px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 20px;text-align:center}
-.result .icon{font-size:2.2rem;margin-bottom:8px}
-.result h2{font-family:'Fraunces',serif;font-size:1.3rem;margin:0 0 6px;color:var(--ink)}
-.result p{color:var(--ink-soft);margin:0 0 18px;font-size:.95rem}
+.result{margin:24px 24px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:32px 24px;text-align:center;box-shadow:var(--shadow)}
+.result .icon{font-size:2.4rem;margin-bottom:10px}
+.result h2{font-family:'Fraunces',serif;font-size:1.35rem;margin:0 0 8px;color:var(--ink)}
+.result p{color:var(--ink-soft);margin:0 0 18px;font-size:.96rem}
 .result.err h2{color:var(--danger)}
-.result button{background:none;border:1px solid var(--line);color:var(--ink);padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:600}
+.result button{background:none;border:1px solid var(--line);color:var(--ink);padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:600}
 
-.announcements{margin:26px 22px 0}
-.announcements h2{font-family:'Fraunces',serif;font-size:1.15rem;margin:0 0 12px}
-.announce-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:14px}
-.announce-card img{width:100%;display:block;max-height:180px;object-fit:cover}
-.announce-body{padding:14px 16px}
+.announcements{margin:32px 24px 0}
+.announcements h2{font-family:'Fraunces',serif;font-size:1.2rem;margin:0 0 14px;color:var(--ink)}
+.announce-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:16px;box-shadow:var(--shadow)}
+.announce-card img{width:100%;display:block;max-height:200px;object-fit:cover}
+.announce-body{padding:18px 18px 20px}
 .announce-body .when{font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
-.announce-body h3{font-family:'Fraunces',serif;font-size:1.05rem;margin:4px 0 6px}
-.announce-body p{margin:0;font-size:.9rem;color:#41544d}
-.announce-body .dress{display:inline-block;margin-top:8px;font-size:.78rem;background:#f2f4fb;color:var(--ink-soft);padding:4px 9px;border-radius:6px}
-.announce-empty{color:#8a94ad;font-size:.88rem;text-align:center;padding:10px 0}
+.announce-body h3{font-family:'Fraunces',serif;font-size:1.1rem;margin:5px 0 8px}
+.announce-body p{margin:0;font-size:.92rem;color:#5a5346;line-height:1.55}
+.announce-body .dress{display:inline-block;margin-top:10px;font-size:.78rem;background:#f7f2e8;color:var(--ink-soft);padding:5px 10px;border-radius:7px}
+.announce-empty{color:#9a8f76;font-size:.9rem;text-align:center;padding:14px 0}
 
-.exco-link{text-align:center;margin:24px 22px 0}
+.exco-link{text-align:center;margin:28px 24px 0}
 .exco-link a{color:var(--ink-soft);font-size:.85rem;text-decoration:none;border-bottom:1px dotted var(--ink-soft)}
 
 .egg{position:fixed;top:0;left:0;font-size:1.6rem;pointer-events:none;animation:eggfloat 1.6s ease-out forwards;z-index:99}
@@ -111,6 +114,7 @@ button.primary:disabled{background:#e6dcc7;color:#a89a76;cursor:default}
   <header>
     <p class="eyebrow" id="dateEyebrow">Loading date…</p>
     <h1 id="headerTitle">Ekklesia Youths</h1>
+    <p class="welcome">So glad you're here today 💙</p>
     <p class="verse" id="verseOfDay"></p>
     <div class="nextup" id="nextUp">
       <p class="tag">Next up</p>
@@ -123,7 +127,6 @@ button.primary:disabled{background:#e6dcc7;color:#a89a76;cursor:default}
     and paste your public deployment URL into <code>CONFIG.SCRIPT_URL</code> near the top.
   </div>
 
-  <!-- Step 1: pick your name -->
   <div class="card step active" id="step1">
     <h2>Who's checking in?</h2>
     <div class="field">
@@ -133,7 +136,6 @@ button.primary:disabled{background:#e6dcc7;color:#a89a76;cursor:default}
     <div class="suggestions" id="suggestions"></div>
   </div>
 
-  <!-- Step 2: confirm -->
   <div class="card step" id="step2">
     <h2>Confirm it's you</h2>
     <div class="selected-name">
@@ -145,16 +147,14 @@ button.primary:disabled{background:#e6dcc7;color:#a89a76;cursor:default}
       <input type="text" id="confirmInput" autocomplete="off" placeholder="Type it exactly as shown above">
     </div>
     <div class="field">
-      <label for="loggedByInput">Logged by</label>
-      <input type="text" id="loggedByInput" autocomplete="off" placeholder="Leave blank if this is you">
+      <label for="loggedByInput">Logged by <span class="hint">(only if someone helped you type this — leave blank if it's you)</span></label>
+      <input type="text" id="loggedByInput" autocomplete="off" placeholder="Optional">
     </div>
     <button class="primary" id="checkInBtn">Check In</button>
   </div>
 
-  <!-- Result -->
   <div class="result" id="resultCard" style="display:none"></div>
 
-  <!-- Announcements -->
   <div class="announcements">
     <h2>What's coming up</h2>
     <div id="announceList"><div class="announce-empty">Loading…</div></div>
@@ -197,17 +197,13 @@ els.excoLink.href = CONFIG.ADMIN_URL;
 const today = new Date();
 els.dateEyebrow.textContent = today.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 
-// ---------- Verse / quote of the day ----------
-// Rotates by day-of-year so everyone checking in on the same day sees the
-// same line. Scripture is quoted from the public-domain KJV; the rest are
-// short original encouragement lines, not attributed to anyone.
 const VERSES = [
   { text: 'I can do all things through Christ which strengtheneth me.', ref: 'Philippians 4:13' },
   { text: 'Let no man despise thy youth.', ref: '1 Timothy 4:12' },
   { text: 'Trust in the Lord with all thine heart.', ref: 'Proverbs 3:5' },
   { text: 'Be strong and of a good courage; be not afraid.', ref: 'Joshua 1:9' },
   { text: 'The joy of the Lord is your strength.', ref: 'Nehemiah 8:10' },
-  { text: 'Showing up is half the battle — glad you\'re here today.', ref: '' },
+  { text: "Showing up is half the battle — glad you're here today.", ref: '' },
   { text: 'Draw nigh to God, and he will draw nigh to you.', ref: 'James 4:8' },
   { text: 'Small, faithful steps build the biggest testimonies.', ref: '' },
   { text: 'For I know the thoughts that I think toward you, saith the Lord, thoughts of peace.', ref: 'Jeremiah 29:11' },
@@ -239,7 +235,6 @@ async function loadData() {
   }
 }
 
-// ---------- Next Up widget ----------
 function nthWeekday(year, month, weekday, n) {
   const first = new Date(year, month, 1);
   const day = 1 + ((7 + weekday - first.getDay()) % 7) + (n - 1) * 7;
@@ -293,7 +288,6 @@ function renderNextUp(announcements) {
   els.nextUp.innerHTML = html;
 }
 
-// ---------- Announcements list ----------
 function renderAnnouncements(map) {
   const order = ['youth_sunday', 'youth_fellowship', 'youth_vigil', 'special'];
   const active = order.map(k => map[k]).filter(a => a && a.active);
@@ -316,7 +310,6 @@ function renderAnnouncements(map) {
   `).join('');
 }
 
-// ---------- Check-in flow ----------
 els.nameSearch.addEventListener('input', () => {
   const q = els.nameSearch.value.trim().toLowerCase();
   if (!q) { els.suggestions.innerHTML = ''; return; }
@@ -409,7 +402,6 @@ function showResult(success, title, message, streak) {
   });
 }
 
-// ---------- Easter egg: tap the title 5 times ----------
 let tapCount = 0, tapTimer = null;
 const eggEmojis = ['🎉','✨','🙌','💙','🌟'];
 els.headerTitle.addEventListener('click', () => {
