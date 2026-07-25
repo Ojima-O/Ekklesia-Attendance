@@ -9,7 +9,14 @@
 <script>
   const CONFIG = {
     SCRIPT_URL: "https://script.google.com/macros/s/AKfycbza5vehf6Qk3z6lMWgeAibesnprP3fXG12W2UPBvIo5CT1kyp9pqZSnhTiuyPWQ05Of/exec",
-    ADMIN_URL: "https://script.google.com/macros/s/AKfycby9GKpAyaSuySlMThQQghcdk6lkhT57DCiQpclleodkVxFD35XfqP0zjpE_Wut5gjID4w/exec?page=admin"
+    ADMIN_URL: "https://script.google.com/macros/s/AKfycby9GKpAyaSuySlMThQQghcdk6lkhT57DCiQpclleodkVxFD35XfqP0zjpE_Wut5gjID4w/exec?page=admin",
+    // Fill these in with your real links/contact — each one just needs to
+    // replace the PASTE_YOUR_... placeholder. Add or remove entries in
+    // SOCIALS freely, the footer renders whatever's in the array.
+    SOCIALS: [
+      { label: "Instagram", url: "https://www.instagram.com/ekklesia_youths?igsh=am14Z2h5M3V5NWFh" },
+    ],
+    WELFARE_EMAIL: "aromebabytimi18@gmail.com",
   };
 </script>
 <style>
@@ -91,13 +98,23 @@ button.primary:disabled{background:#e6dcc7;color:#a89a76;box-shadow:none;cursor:
 .announce-card img{width:100%;display:block;max-height:200px;object-fit:cover}
 .announce-body{padding:18px 18px 20px}
 .announce-body .when{font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
-.announce-body h3{font-family:'Fraunces',serif;font-size:1.1rem;margin:5px 0 8px}
+.announce-body h3{font-family:'Fraunces',serif;font-size:1.1rem;margin:5px 0 8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.announce-body h3:hover{text-decoration:underline}
+.announce-body h3 .cal-icon{font-size:.85rem;opacity:.7}
 .announce-body p{margin:0;font-size:.92rem;color:#5a5346;line-height:1.55}
 .announce-body .dress{display:inline-block;margin-top:10px;font-size:.78rem;background:#f7f2e8;color:var(--ink-soft);padding:5px 10px;border-radius:7px}
 .announce-empty{color:#9a8f76;font-size:.9rem;text-align:center;padding:14px 0}
 
 .exco-link{text-align:center;margin:28px 24px 0}
 .exco-link a{color:var(--ink-soft);font-size:.85rem;text-decoration:none;border-bottom:1px dotted var(--ink-soft)}
+
+.contact{margin:28px 24px 0;text-align:center}
+.contact h2{font-family:'Fraunces',serif;font-size:1.05rem;margin:0 0 12px;color:var(--ink)}
+.contact .socials{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.contact .socials a{background:var(--card);border:1px solid var(--line);color:var(--ink);padding:9px 16px;border-radius:999px;font-size:.85rem;text-decoration:none;box-shadow:var(--shadow)}
+.contact .socials a:hover{background:#f7f2e8}
+.contact .reach{font-size:.85rem;color:var(--ink-soft)}
+.contact .reach a{color:var(--ink-soft);text-decoration:none;border-bottom:1px dotted var(--ink-soft)}
 
 .egg{position:fixed;top:0;left:0;font-size:1.6rem;pointer-events:none;animation:eggfloat 1.6s ease-out forwards;z-index:99}
 @keyframes eggfloat{
@@ -160,6 +177,12 @@ button.primary:disabled{background:#e6dcc7;color:#a89a76;box-shadow:none;cursor:
     <div id="announceList"><div class="announce-empty">Loading…</div></div>
   </div>
 
+  <div class="contact" id="contactSection">
+    <h2>Stay connected</h2>
+    <div class="socials" id="socialsList"></div>
+    <p class="reach" id="reachLine"></p>
+  </div>
+
   <div class="exco-link">
     <a id="excoLink" href="#" target="_blank" rel="noopener">Exco login →</a>
   </div>
@@ -196,6 +219,26 @@ els.excoLink.href = CONFIG.ADMIN_URL;
 
 const today = new Date();
 els.dateEyebrow.textContent = today.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+
+function renderContact() {
+  const socials = (CONFIG.SOCIALS || []).filter(s => s.url && s.url.indexOf('PASTE_YOUR') === -1);
+  const socialsEl = document.getElementById('socialsList');
+  socialsEl.innerHTML = socials.map(s =>
+    `<a href="${escapeAttr(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.label)}</a>`
+  ).join('');
+
+  const hasEmail = CONFIG.WELFARE_EMAIL && CONFIG.WELFARE_EMAIL.indexOf('PASTE_') === -1;
+  const hasPhone = CONFIG.WELFARE_PHONE && CONFIG.WELFARE_PHONE.indexOf('PASTE_') === -1;
+  const parts = [];
+  if (hasEmail) parts.push(`<a href="mailto:${escapeAttr(CONFIG.WELFARE_EMAIL)}">Email welfare</a>`);
+  if (hasPhone) parts.push(`<a href="tel:${escapeAttr(CONFIG.WELFARE_PHONE)}">Call welfare</a>`);
+  document.getElementById('reachLine').innerHTML = parts.length ? parts.join(' · ') : '';
+
+  if (socials.length === 0 && !hasEmail && !hasPhone) {
+    document.getElementById('contactSection').style.display = 'none';
+  }
+}
+renderContact();
 
 const VERSES = [
   { text: 'I can do all things through Christ which strengtheneth me.', ref: 'Philippians 4:13' },
@@ -247,6 +290,64 @@ function lastWeekday(year, month, weekday) {
 }
 function withTime(d, h, m) { const c = new Date(d); c.setHours(h, m, 0, 0); return c; }
 
+// ---------- Calendar reminders (.ics with 1-day + 1-hour-before alarms) ----------
+// A plain Google Calendar link can't force custom reminder timing — this
+// generates a real .ics file with two VALARM blocks baked in, which Google
+// Calendar, Apple Calendar, and Outlook all honor when the event is added.
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+function toICSDate(d) {
+  return d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + 'T' +
+    pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds()) + 'Z';
+}
+function escapeICS(s) { return String(s || '').replace(/[,;]/g, '\\$&').replace(/\n/g, '\\n'); }
+function buildICS(title, description, start, durationMinutes) {
+  const end = new Date(start.getTime() + (durationMinutes || 60) * 60000);
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ekklesia Youths//Attendance//EN', 'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    'UID:' + Date.now() + '-' + Math.random().toString(36).slice(2) + '@ekklesiayouths',
+    'DTSTAMP:' + toICSDate(new Date()),
+    'DTSTART:' + toICSDate(start),
+    'DTEND:' + toICSDate(end),
+    'SUMMARY:' + escapeICS(title),
+    'DESCRIPTION:' + escapeICS(description),
+    'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'END:VALARM',
+    'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'
+  ].join('\r\n');
+}
+function downloadICS(filename, content) {
+  const blob = new Blob([content], { type: 'text/calendar' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function nextDateForAnnouncement(key, announcements) {
+  const now = new Date();
+  if (key === 'special') {
+    const s = announcements.special;
+    return (s && s.specialDate) ? new Date(s.specialDate + 'T09:00:00') : null;
+  }
+  for (let offset = 0; offset <= 1; offset++) {
+    const y = now.getFullYear(), m = now.getMonth() + offset;
+    if (key === 'youth_sunday') { const d = withTime(nthWeekday(y, m, 0, 3), 8, 0); if (d >= now) return d; }
+    if (key === 'youth_fellowship') { const d = withTime(lastWeekday(y, m, 0), 17, 0); if (d >= now) return d; }
+    if (key === 'youth_vigil') { const d = withTime(nthWeekday(y, m, 5, 2), 22, 0); if (d >= now) return d; }
+  }
+  return null;
+}
+function setReminder(key, announcements) {
+  const info = announcements[key] || {};
+  const date = nextDateForAnnouncement(key, announcements);
+  if (!date) return;
+  const title = info.title || key;
+  const desc = [info.theme, info.dressTheme ? 'Dress: ' + info.dressTheme : ''].filter(Boolean).join(' — ');
+  const ics = buildICS(title, desc, date, 90);
+  downloadICS(title.replace(/\s+/g, '-').toLowerCase() + '.ics', ics);
+}
+
 function computeUpcoming(announcements) {
   const now = new Date();
   const candidates = [];
@@ -288,7 +389,9 @@ function renderNextUp(announcements) {
   els.nextUp.innerHTML = html;
 }
 
+let lastAnnouncements = {};
 function renderAnnouncements(map) {
+  lastAnnouncements = map;
   const order = ['youth_sunday', 'youth_fellowship', 'youth_vigil', 'special'];
   const active = order.map(k => map[k]).filter(a => a && a.active);
 
@@ -302,12 +405,16 @@ function renderAnnouncements(map) {
       ${a.imageUrl ? `<img src="${escapeAttr(a.imageUrl)}" alt="">` : ''}
       <div class="announce-body">
         <p class="when">${escapeHtml(a.schedule || '')}${a.specialDate ? ' · ' + escapeHtml(a.specialDate) : ''}</p>
-        <h3>${escapeHtml(a.title || '')}</h3>
+        <h3 data-key="${escapeAttr(a.key)}" title="Tap to set a reminder"><span class="cal-icon">📅</span>${escapeHtml(a.title || '')}</h3>
         ${a.theme ? `<p>${escapeHtml(a.theme)}</p>` : ''}
         ${a.dressTheme ? `<span class="dress">Dress: ${escapeHtml(a.dressTheme)}</span>` : ''}
       </div>
     </div>
   `).join('');
+
+  els.announceList.querySelectorAll('h3[data-key]').forEach(h3 => {
+    h3.addEventListener('click', () => setReminder(h3.dataset.key, lastAnnouncements));
+  });
 }
 
 els.nameSearch.addEventListener('input', () => {
